@@ -27,9 +27,14 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Use the workflow's own token. Without it the action tries to fetch a
+          # Claude GitHub App token over OIDC, which fails here ("Could not fetch
+          # an OIDC token") because the job has no id-token permission.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: |
             --model claude-sonnet-4-6
             --max-turns 20
+            --allowedTools "Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue create:*),Bash(gh issue edit:*)"
           prompt: |
             You are maintaining claude-code-history-viewer. Produce a daily open-PR
             health digest for the solo maintainer.
